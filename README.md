@@ -130,6 +130,7 @@ Everything lives in `.env`. Restart after changing it.
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | required | API key from the Claude Console |
 | `APP_PIN` | required | 4 or 6 digits |
+| `CLOSE` | `false` | `true` closes the app: it only shows "!" and "tutup", and the API is refused |
 | `MODEL` | `claude-sonnet-5-6` | `claude-haiku-5-5` is much cheaper, `claude-opus-5-6` more thorough and more expensive |
 | `EFFORT` | empty | `low`, `medium` or `high` |
 | `MONTHLY_BUDGET_USD` | `5` | Monthly cap on estimated spending, `0` for none |

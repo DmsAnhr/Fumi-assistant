@@ -14,6 +14,8 @@ const number = (name, fallback) => {
 };
 
 export const config = {
+  // true = aplikasi ditutup.
+  closed: ['true', '1', 'yes'].includes(text('CLOSE').toLowerCase()),
   apiKey: text('ANTHROPIC_API_KEY'),
   // APP_PASSWORD adalah nama lama; masih dibaca supaya .env yang sudah terisi tetap jalan.
   pin: text('APP_PIN') || text('APP_PASSWORD'),

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { config, configProblems, ROOT } from './config.js';
 import { lockedSeconds, login, logout, requireLogin } from './auth.js';
+import { closedPage } from './closed.js';
 import { fetchOutputFile, isContainerError, removeRemoteFile, runTurn, uploadFile } from './claude.js';
 import { createJob, getJob, subscribe } from './jobs.js';
 import { previewFile } from './preview.js';
@@ -56,7 +57,7 @@ const publicMessage = (m) => ({
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', 'loopback'); // Nginx di mesin yang sama
+app.set('trust proxy', 'loopback, uniquelocal'); // Nginx di mesin yang sama (lewat jaringan Docker)
 
 app.use((req, res, next) => {
   res.set({
@@ -67,6 +68,9 @@ app.use((req, res, next) => {
   });
   next();
 });
+
+// Harus sebelum semua route supaya tidak ada yang lolos saat ditutup.
+if (config.closed) app.use(closedPage);
 
 app.use(express.static(path.join(ROOT, 'public')));
 app.get('/vendor/marked.js', (req, res) => res.sendFile(path.join(ROOT, 'node_modules/marked/lib/marked.umd.js')));

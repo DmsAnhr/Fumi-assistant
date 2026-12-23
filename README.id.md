@@ -110,6 +110,7 @@ Semua ada di `.env`. Jalankan ulang setelah mengubah.
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | wajib | API key dari Claude Console |
 | `APP_PIN` | wajib | 4 atau 6 angka |
+| `CLOSE` | `false` | `true` menutup aplikasi: hanya tampil "!" dan "tutup", dan API ditolak |
 | `MODEL` | `claude-sonnet-5-6` | `claude-haiku-5-5` jauh lebih murah, `claude-opus-5-6` lebih teliti tapi lebih mahal |
 | `EFFORT` | kosong | `low`, `medium`, atau `high` |
 | `MONTHLY_BUDGET_USD` | `5` | Batas perkiraan biaya per bulan, `0` = tanpa batas |
