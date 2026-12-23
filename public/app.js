@@ -807,13 +807,14 @@ async function openSettings() {
   el.settings.showModal();
   try {
     const me = await getJson('/me');
-    const dollars = (value) => `US$${value.toFixed(2).replace('.', ',')}`;
-    $('#usage-text').textContent = me.budgetUsd ? `${dollars(me.spentUsd)} dari ${dollars(me.budgetUsd)}` : dollars(me.spentUsd);
     $('#model-name').textContent = me.model;
     const meter = $('#usage-meter');
     meter.hidden = !me.budgetUsd;
     const part = me.budgetUsd ? Math.min(1, me.spentUsd / me.budgetUsd) : 0;
     meter.firstElementChild.firstElementChild.style.width = `${part * 100}%`;
+    // Dibulatkan ke bawah, jadi "100%" baru tampil saat batasnya benar-benar habis.
+    const percent = Math.floor(part * 100 + 1e-9);
+    $('#usage-text').textContent = !me.budgetUsd ? 'Tanpa batas' : part > 0 && !percent ? '<1%' : `${percent}%`;
     meter.classList.toggle('full', part >= 0.9);
   } catch {
     $('#usage-text').textContent = 'Tidak tersedia';
