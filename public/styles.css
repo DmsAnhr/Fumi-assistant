@@ -3,6 +3,10 @@
   --bg-grouped: #f2f2f7;
   --bg-card: #ffffff;
   --bg-bar: rgba(255, 255, 255, 0.82);
+  --bg-rgb: 255, 255, 255;
+  --glass: rgba(255, 255, 255, 0.6);
+  --glass-edge: rgba(0, 0, 0, 0.09);
+  --glass-shadow: 0 1px 4px rgba(0, 0, 0, 0.05), 0 8px 28px rgba(0, 0, 0, 0.11);
   --bg-bubble: #f2f2f7;
   --label: #000000;
   --label-2: #6b6b70;
@@ -21,6 +25,10 @@
   --bg-grouped: #1c1c1e;
   --bg-card: #2c2c2e;
   --bg-bar: rgba(0, 0, 0, 0.78);
+  --bg-rgb: 0, 0, 0;
+  --glass: rgba(36, 36, 38, 0.6);
+  --glass-edge: rgba(255, 255, 255, 0.13);
+  --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
   --bg-bubble: #1c1c1e;
   --label: #ffffff;
   --label-2: #98989f;
@@ -245,7 +253,8 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: r
   max-width: 760px;
   min-height: 100%;
   margin: 0 auto;
-  padding: 16px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+  /* Ruang di bawah setinggi kotak tulis, supaya pesan terakhir tidak tertutup. */
+  padding: 16px max(16px, env(safe-area-inset-right)) var(--composer-h, 80px) max(16px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -341,16 +350,30 @@ button.file-open:active, .file-act:active { opacity: 0.5; }
 :root[data-theme="light"] .welcome .group { background: var(--bg-grouped); }
 
 /* ---------- Kotak tulis ---------- */
+/* Melayang di atas chat: isi chat lewat di belakangnya dan memudar, tidak dipotong blok solid. */
 .composer {
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 8px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: linear-gradient(to top, rgba(var(--bg-rgb), 0.86), rgba(var(--bg-rgb), 0.58) 45%, rgba(var(--bg-rgb), 0));
+  pointer-events: none; /* bagian yang pudar tetap bisa dipakai menggulir chat */
 }
+.composer > * { max-width: 740px; margin-left: auto; margin-right: auto; pointer-events: auto; }
 :root.typing .composer { padding-bottom: 8px; }
-.composer > .form-error { padding: 0 8px 6px; }
+.composer > .form-error { min-height: 0; margin-top: 0; text-align: center; }
+.composer > .form-error:not(:empty) { width: fit-content; margin-bottom: 8px; padding: 6px 12px; border-radius: 12px; background: var(--glass); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.round-button, .input-pill, .chip {
+  border: 0.5px solid var(--glass-edge);
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  backdrop-filter: saturate(180%) blur(10px);
+}
+.round-button, .input-pill { box-shadow: var(--glass-shadow); }
 #composer-form { display: flex; align-items: flex-end; gap: 8px; }
-.round-button { flex: none; width: 40px; height: 40px; margin-bottom: 2px; display: grid; place-items: center; border-radius: 50%; background: var(--fill); color: var(--label-2); }
+.round-button { flex: none; width: 40px; height: 40px; margin-bottom: 2px; display: grid; place-items: center; border-radius: 50%; color: var(--label-2); }
 .input-pill {
   flex: 1;
   min-width: 0;
@@ -358,10 +381,9 @@ button.file-open:active, .file-act:active { opacity: 0.5; }
   align-items: flex-end;
   gap: 6px;
   padding: 4px 4px 4px 16px;
-  border: 1px solid var(--separator);
   border-radius: 22px;
 }
-.input-pill:focus-within { border-color: var(--label-2); }
+.input-pill:focus-within { border-color: var(--separator); }
 #input { flex: 1; min-width: 0; max-height: 144px; padding: 5px 0; border: 0; outline: 0; resize: none; background: none; line-height: 24px; }
 #input::placeholder { color: var(--label-2); }
 #send { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--blue); color: #fff; }
@@ -372,7 +394,7 @@ button.file-open:active, .file-act:active { opacity: 0.5; }
 #mention:active { opacity: 0.4; }
 #pending { display: flex; gap: 8px; overflow-x: auto; padding: 0 2px 8px; }
 #pending:empty { display: none; }
-.chip { flex: none; display: flex; align-items: center; gap: 8px; max-width: 230px; padding: 6px 4px 6px 8px; border-radius: 12px; background: var(--bg-bubble); }
+.chip { flex: none; display: flex; align-items: center; gap: 8px; max-width: 230px; padding: 6px 4px 6px 8px; border-radius: 12px; }
 .chip .badge { width: 30px; height: 34px; font-size: 9px; }
 .chip button { width: 32px; height: 32px; display: grid; place-items: center; color: var(--label-2); }
 .chip button svg { width: 17px; height: 17px; }

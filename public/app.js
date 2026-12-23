@@ -737,7 +737,7 @@ async function send() {
     optimistic = h(
       'div',
       { class: 'message user' },
-      attached.length &&
+      attached.length > 0 &&
         h(
           'div',
           { class: 'files' },
@@ -1032,6 +1032,14 @@ for (const button of document.querySelectorAll('[data-theme-choice]')) {
     markTheme();
   });
 }
+
+// Kotak tulis melayang di atas chat. Tingginya berubah (teks panjang, lampiran, pesan galat), jadi diukur.
+const composer = $('.composer');
+new ResizeObserver(() => {
+  const stick = nearBottom();
+  composer.parentElement.style.setProperty('--composer-h', `${composer.offsetHeight}px`);
+  if (stick) toBottom();
+}).observe(composer, { box: 'border-box' });
 
 // Sesuaikan tinggi dan posisi saat keyboard iPhone muncul, supaya tidak ada sisa ruang kosong.
 function fitViewport() {
