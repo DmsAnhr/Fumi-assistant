@@ -114,6 +114,15 @@ api.get('/chats/:id', loadChat, (req, res) => {
   res.json({ id, title, messages: messages.map(publicMessage), running: Boolean(getJob(id)) });
 });
 
+api.patch('/chats/:id', loadChat, (req, res) => {
+  const title = String(req.body?.title ?? '').replace(/\s+/g, ' ').trim();
+  if (!title || title.length > 60) return res.status(400).json({ error: 'Nama chat harus 1 sampai 60 karakter.' });
+  // Urutan daftar chat tidak diubah: updatedAt dibiarkan.
+  Object.assign(req.chat, { title, renamed: true });
+  store.saveChat(req.chat);
+  res.json({ id: req.chat.id, title });
+});
+
 api.delete('/chats/:id', loadChat, async (req, res) => {
   const job = getJob(req.chat.id);
   if (job) {
@@ -246,7 +255,7 @@ api.post('/chats/:id/messages', loadChat, receiveFiles, async (req, res) => {
     job.finish({ type: 'error', message: 'Chat sudah dihapus.' });
     return res.status(404).json({ error: 'Chat sudah dihapus.' });
   }
-  if (!chat.messages.length) {
+  if (!chat.messages.length && !chat.renamed) {
     const title = (text || attachments[0].name).replace(/\s+/g, ' ');
     chat.title = title.length > 40 ? `${title.slice(0, 40)}…` : title;
   }

@@ -228,8 +228,8 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: r
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.chat-item .delete { width: 40px; height: 44px; display: grid; place-items: center; color: var(--label-2); }
-.chat-item .delete svg { width: 19px; height: 19px; }
+.chat-item .more { width: 44px; height: 44px; display: grid; place-items: center; color: var(--label-2); }
+.chat-item .more svg { width: 20px; height: 20px; }
 .empty-list { padding: 12px; color: var(--label-2); font-size: 15px; }
 .sidebar-foot { display: flex; align-items: center; gap: 10px; margin: 6px 10px; padding: 12px; border-radius: 10px; color: var(--blue-text); }
 
@@ -320,7 +320,7 @@ button.file-open:active, .file-act:active { opacity: 0.5; }
 .badge.image { background: #7b4fc9; }
 .file-meta { flex: 1; min-width: 0; line-height: 1.3; }
 .file-meta strong { display: block; font-size: 15px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.file-meta small { color: var(--label-2); font-size: 13px; }
+.file-meta small { display: block; color: var(--label-2); font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .status { display: flex; align-items: center; gap: 8px; color: var(--label-2); font-size: 15px; }
 .spinner {
@@ -429,7 +429,19 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
 .action-sheet { width: min(100% - 16px, 420px); margin: auto auto calc(8px + env(safe-area-inset-bottom)); background: none; animation: rise 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
 .action-sheet .group + .group { margin-top: 8px; }
 .action-sheet p { padding: 14px 16px; text-align: center; color: var(--label-2); font-size: 14px; }
+.action-sheet .row { justify-content: center; }
+#chat-menu-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @keyframes rise { from { transform: translateY(100%); } }
+
+/* Kotak ubah nama ditaruh agak di atas, supaya tidak tertutup keyboard iPhone. */
+.alert { top: var(--app-top, 0px); bottom: auto; width: min(100% - 48px, 320px); margin: calc(var(--app-height, 100dvh) * 0.18) auto 0; padding: 18px 16px 0; border-radius: 14px; background: var(--bg-grouped); }
+.alert h2 { font-size: 17px; text-align: center; }
+.alert input { width: 100%; margin-top: 14px; padding: 9px 12px; border: 0.5px solid var(--separator); border-radius: 10px; background: var(--bg-card); }
+.alert .form-error { min-height: 0; margin-top: 6px; text-align: center; }
+.alert-actions { display: grid; grid-template-columns: 1fr 1fr; margin: 10px -16px 0; border-top: 0.5px solid var(--separator); }
+.alert-actions button { min-height: 46px; color: var(--blue-text); }
+.alert-actions button + button { border-left: 0.5px solid var(--separator); font-weight: 600; }
+.alert-actions button:disabled { color: var(--label-2); }
 
 /* ---------- File dan pratinjau ---------- */
 .sheet.tall { width: 100%; height: 92dvh; max-height: 92dvh; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }

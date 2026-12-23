@@ -18,6 +18,8 @@ const el = {
   confirm: $('#confirm'),
   files: $('#files'),
   preview: $('#preview'),
+  menu: $('#chat-menu'),
+  rename: $('#rename'),
 };
 
 const state = {
@@ -564,7 +566,7 @@ function renderList() {
         'li',
         { class: `chat-item${chat.id === state.chatId ? ' active' : ''}` },
         h('button', { type: 'button', onclick: () => openChat(chat.id) }, chat.title),
-        h('button', { type: 'button', class: 'delete', 'aria-label': `Hapus ${chat.title}`, onclick: () => askDelete(chat) }, icon('trash')),
+        h('button', { type: 'button', class: 'more', 'aria-label': `Opsi ${chat.title}`, onclick: () => openChatMenu(chat) }, icon('more')),
       ),
     ),
   );
@@ -579,6 +581,48 @@ async function refreshChats() {
   renderList();
   const current = state.chats.find((chat) => chat.id === state.chatId);
   if (current) el.title.textContent = current.title;
+}
+
+function openChatMenu(chat) {
+  $('#chat-menu-title').textContent = chat.title;
+  $('#chat-rename').onclick = () => {
+    el.menu.close();
+    askRename(chat);
+  };
+  $('#chat-delete').onclick = () => {
+    el.menu.close();
+    askDelete(chat);
+  };
+  el.menu.showModal();
+}
+
+function askRename(chat) {
+  const input = $('#rename-input');
+  const save = $('#rename-save');
+  const error = $('#rename-error');
+  input.value = chat.title;
+  error.textContent = '';
+  save.disabled = false;
+  input.oninput = () => (save.disabled = !input.value.trim());
+  $('#rename-form').onsubmit = async (event) => {
+    event.preventDefault();
+    const title = input.value.trim();
+    if (!title) return;
+    save.disabled = true;
+    try {
+      await api(`/chats/${chat.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }) });
+    } catch (failure) {
+      error.textContent = failure.message;
+      save.disabled = false;
+      return;
+    }
+    el.rename.close();
+    refreshChats();
+  };
+  el.rename.showModal();
+  // Dipanggil langsung dari ketukan, supaya keyboard iPhone ikut terbuka.
+  input.focus();
+  input.select();
 }
 
 function askDelete(chat) {
@@ -779,7 +823,7 @@ async function openSettings() {
 function showLogin() {
   leaveChat();
   clearPin();
-  for (const dialog of [el.settings, el.confirm, el.files, el.preview]) dialog.close();
+  for (const dialog of [el.settings, el.confirm, el.files, el.preview, el.menu, el.rename]) dialog.close();
   el.app.hidden = true;
   el.login.hidden = false;
 }
@@ -947,7 +991,7 @@ $('#logout').addEventListener('click', async () => {
   await api('/logout', { method: 'POST' }).catch(() => {});
   showLogin();
 });
-for (const dialog of [el.settings, el.confirm, el.files, el.preview]) {
+for (const dialog of [el.settings, el.confirm, el.files, el.preview, el.menu, el.rename]) {
   dialog.addEventListener('click', (event) => {
     // Ketukan di luar kotak (latar gelap) juga menutup.
     const box = dialog.getBoundingClientRect();
